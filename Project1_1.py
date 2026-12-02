@@ -7,11 +7,11 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import smtplib
 import ssl
-EMAIL = 'seniwprogramming@gmail.com'
-PASSWORD = 'oxvpftwlkwvejaud'
-SERVER = 'imap.gmail.com'
-mail = imaplib.IMAP4_SSL(SERVER)
-mail.login(EMAIL, PASSWORD)
+import os
+from dotenv import load_dotenv
+load_dotenv()
+mail = imaplib.IMAP4_SSL(os.getenv("SERVER"))
+mail.login(os.getenv("EMAIL"), os.getenv("PASSWORD"))
 mail.select('inbox')
 status, data = mail.search(None, 'ALL')
 mail_ids = []
@@ -31,9 +31,6 @@ for i in mail_ids:
                         mail_content += part.get_payload()
             else:
                 mail_content = message.get_payload()
-            #print(f'From: {mail_from}')
-            #print(f'Subject: {mail_subject}')
-            #print(f'Content: {mail_content}')
 
 ounces_drank = [int(s) for s in mail_content.split() if s.isdigit()]
 ounces_drank.remove(2022)
@@ -43,21 +40,21 @@ ounces_drank = int(ounces_drank)
 #print(ounces_drank)
 def email_response():
     ctx = ssl.create_default_context()
-    password = "oxvpftwlkwvejaud"    
-    sender = "seniwprogramming@gmail.com"    
+    password = os.getenv("PASSWORD")
+    sender = os.getenv("EMAIL")
     receiver = mail_from
     message = MIMEMultipart("mixed")
     message["Subject"] = "Hydration"
     message["From"] = sender
     message["To"] = receiver
     message.attach(MIMEText("You have drank " + str(ounces_drank) + " ounces. You should drink " + str(125 - ounces_drank) + " more to hit recommended targets.", "plain"))
-    with smtplib.SMTP_SSL("smtp.gmail.com", port=465, context=ctx) as server:
+    with smtplib.SMTP_SSL(os.getenv("SERVER"), port=465, context=ctx) as server:
         server.login(sender, password)
         server.sendmail(sender, receiver, message.as_string())
 def delete_email():
-    username = "seniwprogramming@gmail.com"
-    password = "oxvpftwlkwvejaud"
-    imap = imaplib.IMAP4_SSL("imap.gmail.com")
+    username = os.getenv("EMAIL")
+    password = os.getenv("PASSWORD")
+    imap = imaplib.IMAP4_SSL(os.getenv("SERVER"))
     imap.login(username, password)
     imap.select("INBOX")
     status, messages = imap.search(None, 'SUBJECT "Hydration"')
